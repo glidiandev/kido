@@ -227,4 +227,4 @@ Los nombres de las apps pertenecen a sus dueños; KIDŌ solo los usa como etique
 
 ## Licencia
 
-MIT. Ver [LICENSE](LICENSE).
+MIT. Ver [LICENSE](LICENSE). Las fuentes tienen su propia licencia: ver [NOTICE](NOTICE).

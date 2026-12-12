@@ -340,7 +340,7 @@ App names belong to their owners; KIDŌ just uses them as labels.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The fonts have their own license: see [NOTICE](NOTICE).
 
 ---
 

@@ -1,0 +1,7 @@
+Notices for KIDŌ
+================
+
+The code here is under the MIT License (see LICENSE). A few things are not:
+
+The fonts in app/src/main/res/font are under the SIL Open Font License 1.1;
+see fonts-licenses/.
