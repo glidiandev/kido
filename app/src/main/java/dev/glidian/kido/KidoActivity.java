@@ -722,11 +722,9 @@ public class KidoActivity extends Activity {
         glow = new View(this);
         glowBg = new GradientDrawable();
         glowBg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        glowBg.setGradientRadius(Kido.px(460));   // fits inside the 1000-tall view: at 560 the falloff was
-                                                  // still opaque where the view's rectangle clipped it
         glowBg.setColors(new int[]{Kido.withAlpha(plateColor, 0.34f), 0x00000000});
         glow.setBackground(glowBg);
-        place(hud, glow, 880, -320, 1300, 1000);
+        place(hud, glow, 880, -390, 1300, 1140);   // roomy enough for the strong glow to fade out inside it
 
         LinearLayout lab = row();
         lab.setGravity(Gravity.BOTTOM);
@@ -775,9 +773,11 @@ public class KidoActivity extends Activity {
         place(plate, plateEn, 30, 136, 470, -1);
         place(plate, new Stripes(this, 0x8C000000), 490, 0, 150, 196);
         plateHalo = new GlowView(this, Kido.px(60), false);
-        plateHalo.setSpread(0.5f);   // the plate is fixed-size, so shorten the blur instead of growing the view
+        // The view reaches 2x the blur radius past the plate, so the strong glow fades out before its edge.
+        plateHalo.setPad(Kido.px(120));
+        applyGlow();
         plateHalo.setColor(Kido.withAlpha(plateColor, 0.85f));
-        place(hud, plateHalo, 1120, -10, 760, 316);
+        place(hud, plateHalo, 1060, -70, 880, 436);
         place(hud, plate, 1180, 50, 640, 196);
 
         FrameLayout sub = new FrameLayout(this);
@@ -1649,13 +1649,20 @@ public class KidoActivity extends Activity {
             log(str(i == 0 ? R.string.log_logos_on : R.string.log_logos_off));
             rebuildUnderMenu(3);
         }));
+        settings.add(new Setting("発光", str(R.string.opt_glow), str(R.string.about_glow),
+                new String[]{str(R.string.opt_strong), str(R.string.opt_soft)},
+                () -> prefs.getBoolean("softglow", false) ? 1 : 0, i -> {
+            prefs.edit().putBoolean("softglow", i == 1).apply();
+            log(str(i == 1 ? R.string.log_glow_soft : R.string.log_glow_strong));
+            applyGlow();
+        }));
         String[] themes = getResources().getStringArray(R.array.theme_names);
         settings.add(new Setting(Kido.THEME_KANJI[Kido.theme], str(R.string.opt_theme), str(R.string.about_theme), themes,
                 () -> Kido.theme, i -> {
             prefs.edit().putInt("theme", i).apply();
             Kido.applyTheme(i);
             log(str(R.string.log_theme, themes[i]));
-            rebuildUnderMenu(4);
+            rebuildUnderMenu(5);
         }));
 
         LinearLayout panel = menuPanel(origin, "KIDŌ v" + versionName() + " // GLIDIAN.DEV");
@@ -1740,6 +1747,14 @@ public class KidoActivity extends Activity {
         if (target == null && !favViews.isEmpty()) target = favViews.get(0);
         if (target != null) landOn(target);
         settingsMenu(target, row, false);
+    }
+
+    /** The glow around and behind the status plate: strong, or tighter with the Glow setting on soft. */
+    private void applyGlow() {
+        boolean soft = prefs.getBoolean("softglow", false);
+        plateHalo.setSpread(soft ? 0.5f : 1f);
+        glowBg.setGradientRadius(Kido.px(soft ? 460 : 560));
+        glow.invalidate();
     }
 
     /** A small menu over the screen. Each row is {kanji, label, action}; focus stays inside until Back. */

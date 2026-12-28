@@ -87,12 +87,16 @@
     <string name="opt_sound">SONIDO</string>
     <string name="opt_input">BOTÓN INPUT</string>
     <string name="opt_logos">LOGOS</string>
+    <string name="opt_glow">BRILLO</string>
+    <string name="opt_strong">FUERTE</string>
+    <string name="opt_soft">SUAVE</string>
     <string name="opt_theme">TEMA</string>
     <string name="opt_tv_settings">AJUSTES DEL TV</string>
     <string name="about_sound">PITIDOS AL MOVERTE.</string>
     <string name="about_input">EL BOTÓN INPUT DEL CONTROL ABRE LAS ENTRADAS DESDE CUALQUIER APP.</string>
     <string name="about_np">LO QUE SUENA, JUNTO AL RELOJ.</string>
     <string name="about_logos">LOGOS DE LAS APPS, O SOLO SUS NOMBRES.</string>
+    <string name="about_glow">LA LUZ ALREDEDOR DEL BLOQUE DE ARRIBA A LA DERECHA.</string>
     <string name="about_theme">LOS COLORES DE TODA LA PANTALLA.</string>
     <string name="about_tv_settings">IMAGEN, SONIDO, RED Y LO DEMÁS.</string>
     <string-array name="theme_names">
@@ -161,6 +165,8 @@
     <string name="log_np_off">EN REPRODUCCIÓN NO</string>
     <string name="log_logos_on">LOGOS SÍ</string>
     <string name="log_logos_off">LOGOS NO</string>
+    <string name="log_glow_strong">BRILLO FUERTE</string>
+    <string name="log_glow_soft">BRILLO SUAVE</string>
     <string name="log_playing">SUENA %s</string>
 
     <string name="panel_title">ENTRADAS</string>

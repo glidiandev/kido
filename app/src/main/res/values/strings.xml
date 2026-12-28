@@ -98,12 +98,16 @@
     <string name="opt_sound">SOUND</string>
     <string name="opt_input">INPUT BUTTON</string>
     <string name="opt_logos">LOGOS</string>
+    <string name="opt_glow">GLOW</string>
+    <string name="opt_strong">STRONG</string>
+    <string name="opt_soft">SOFT</string>
     <string name="opt_theme">THEME</string>
     <string name="opt_tv_settings">TV SETTINGS</string>
     <string name="about_sound">BEEPS AS YOU MOVE AROUND.</string>
     <string name="about_input">THE REMOTE\'S INPUT BUTTON OPENS KIDŌ\'S INPUTS FROM ANY APP.</string>
     <string name="about_np">WHAT\'S PLAYING, BESIDE THE CLOCK.</string>
     <string name="about_logos">APP LOGOS, OR JUST THEIR NAMES.</string>
+    <string name="about_glow">THE LIGHT AROUND THE BLOCK AT THE TOP RIGHT.</string>
     <string name="about_theme">THE COLORS OF THE WHOLE SCREEN.</string>
     <string name="about_tv_settings">PICTURE, SOUND, NETWORK AND THE REST.</string>
     <string-array name="theme_names">
@@ -179,6 +183,8 @@
     <string name="log_np_off">NOW PLAYING OFF</string>
     <string name="log_logos_on">LOGOS ON</string>
     <string name="log_logos_off">LOGOS OFF</string>
+    <string name="log_glow_strong">GLOW STRONG</string>
+    <string name="log_glow_soft">GLOW SOFT</string>
     <string name="log_playing">PLAYING %s</string>
 
     <!-- Inputs panel -->
