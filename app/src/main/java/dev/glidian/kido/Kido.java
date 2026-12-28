@@ -119,7 +119,8 @@ final class Kido {
 
     /**
      * What KIDŌ shows for an app: its name, a category in kanji and words, a brand color, and an optional
-     * white emblem drawn tinted on the main panels (0 when there is none); the honeycomb keeps the names.
+     * white emblem drawn tinted on the main panels and the honeycomb hexes (0 when there is none, or while the
+     * Logos setting is off).
      */
     static final class Look {
         final String name, kanji, category;

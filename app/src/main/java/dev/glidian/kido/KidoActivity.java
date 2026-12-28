@@ -1602,7 +1602,7 @@ public class KidoActivity extends Activity {
                 return;
             }
             if (action.equals("logos")) {
-                // Logos on the main panels, or the original text-only panels. The panels rebuild either way.
+                // Logos on the main panels and the honeycomb, or the original names. Everything rebuilds either way.
                 boolean on = !prefs.getBoolean("logos", true);
                 prefs.edit().putBoolean("logos", on).apply();
                 log(str(on ? R.string.log_logos_on : R.string.log_logos_off));
