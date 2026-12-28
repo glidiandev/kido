@@ -19,8 +19,8 @@ no rows of recommendations, no internet access at all.
 - **Main panels.** Your five favorite apps as big cards, each with its logo in the theme's color (or just
   the name, if you turn [logos](#themed-emblems) off), and a readout under them: channel, real Wi-Fi
   strength, when the app last updated, and the link quality.
-- **Applications.** Every other app as a honeycomb that scrolls by rows, so no hex is ever cut off,
-  with a link status panel listing them all.
+- **Applications.** Every other app as a honeycomb of logos that scrolls by rows, so no hex is ever cut
+  off. The hex you're on shows the app's name, and a link status panel lists them all.
 - **System control.** Your HDMI inputs, Wi-Fi and Settings. If a console or player on HDMI announces
   itself (HDMI-CEC), its box shows the device's name, like `PLAYSTATION 5`. Turn something on and an
   `入力検知 INPUT DETECTED` panel drops in with its name; press OK to switch to it.
@@ -57,7 +57,7 @@ show them.
 
 ## Themes
 
-Three color themes. Hold OK on **Settings** to pick one (and to turn the beeps on or off).
+Three color themes. Hold Back and pick one under **THEME** (the beeps are in the same menu).
 
 ![The same screen in the Standard, Alert and Violet themes](docs/kido-themes.png)
 
@@ -102,7 +102,7 @@ Thanks to [oricerro](https://github.com/oricerro) for testing these on a TCL TV 
 | Arrows | Move around. Left and right run through everything in reading order, from the main panels through the honeycomb to Settings. Up from the honeycomb's first row goes back to the main panels |
 | OK | Open the app or input |
 | Hold OK on an app | Move it, pin it to the main panels, unpin it, or open its app info. On the app that's playing, also PLAY or PAUSE |
-| Hold OK on Settings | Sound on or off, the Input button helper, NOW PLAYING, logos, and the color theme |
+| Hold Back, or hold OK on Settings | Options: sound, the Input button helper, NOW PLAYING, logos, a strong or soft glow, the color theme, and the TV's settings. Left and Right change a choice, Back closes |
 | Up from the main panels | The NOW PLAYING panel, when something is playing (OK play/pause, Left/Right track, Down back) |
 | Back | Return to the main panels |
 | Home | Back to KIDŌ from anywhere, once it's your Home screen |
@@ -133,7 +133,7 @@ pauses, **Left** and **Right** skip to the previous or next track (when the app 
 **Back** take you back. It never grabs focus by itself. Holding OK on the app that's playing, or the
 remote's own play/pause button, works too.
 
-It's **off** until you turn it on: hold OK on **Settings** and choose **NOW PLAYING: OFF // TURN ON**.
+It's **off** until you turn it on: hold Back and set **NOW PLAYING** to **ON**.
 
 **What it reads:** only what's playing, the way the TV's own media controls see it: the app, title, artist,
 whether it's playing or paused, and how far in it is. Apps can share more (album art, for one), but KIDŌ
@@ -150,7 +150,7 @@ Android TVs hide that screen, so KIDŌ also shows the adb command, which is:
 adb shell cmd notification allow_listener dev.glidian.kido/.NowPlayingListener
 ```
 
-To turn it off, use the same menu (**NOW PLAYING: ON // TURN OFF**); KIDŌ stops reading right away. To take
+To turn it off, use the same menu (**NOW PLAYING** to **OFF**); KIDŌ stops reading right away. To take
 the access back as well:
 
 ```bash
@@ -176,7 +176,7 @@ To turn it on, give KIDŌ permission to switch its own helper (one time, over ad
 adb shell pm grant dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Then hold OK on **Settings** in KIDŌ and choose **INPUT BUTTON: OFF // TURN ON**. The same menu turns it
+Then hold Back in KIDŌ and set **INPUT BUTTON** to **ON**. The same menu turns it
 off. KIDŌ only adds or removes its own helper; any other accessibility services you use are left alone.
 
 To take the permission back (turn the helper off first):
@@ -311,9 +311,10 @@ favorites and the hidden system apps are in `Kido.java`.
 
 ### Themed emblems
 
-The 28 apps in the catalog have an emblem: a simplified version of the app's logo, drawn in the middle of its
-main panel in the theme's color (the honeycomb keeps the names). Prefer the original text-only panels? Hold OK on
-Settings and turn **Logos** off. To add an emblem for another app, put a **white emblem on a transparent
+The 31 apps in the catalog have an emblem: a simplified version of the app's logo, drawn in the theme's color
+in the middle of its main panel or its hex in the honeycomb. Apps without one show their name. Prefer the
+original text-only look? Hold Back and turn **LOGOS** off: the panels and the honeycomb go back to
+names. To add an emblem for another app, put a **white emblem on a transparent
 background** (no frame or box) in `app/src/main/res/drawable-nodpi/` as `emblem_<name>.png` or `.webp`,
 where `<name>` is either the app's short name from the catalog in `Kido.java` (for example
 `emblem_netflix.webp`, `emblem_prime_video.webp`) or its package name with dots turned into underscores
@@ -329,6 +330,7 @@ KIDŌ isn't affiliated with or endorsed by any of them.
   automatic categories, MOVE, HDMI-CEC device names, the inputs panel and the Input button helper) by
   [Frankdu98](https://github.com/Frankdu98). His Spanish edition is at
   [Frankdu98/kido](https://github.com/Frankdu98/kido/tree/espanol).
+- The footer, glow and Philips e-manual fixes in v0.3 by [phk-nord](https://github.com/phk-nord).
 - KIDŌ started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Gathin, a project for
   stripping the clutter off Android TVs and building your own home screen. Thank you.
 - Fonts, all under the SIL Open Font License: [Shippori Mincho B1](https://fonts.google.com/specimen/Shippori+Mincho+B1),

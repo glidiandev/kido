@@ -21,7 +21,8 @@ cada app.
 - **主要 INICIO.** Tus cinco apps favoritas como tarjetas grandes, cada una con su logo en el color del tema
   (o solo el nombre, si apagas los logos en Ajustes), con una barra de datos debajo: canal, señal Wi-Fi
   real, cuándo se actualizó la app y la calidad del enlace.
-- **アプリ APLICACIONES (APPS).** El resto de las apps en un panal. Siempre se ven dos filas completas;
+- **アプリ APLICACIONES (APPS).** El resto de las apps en un panal de logos; el hexágono seleccionado muestra
+  el nombre de la app (con **Logos** apagado, vuelven los nombres). Siempre se ven dos filas completas;
   al bajar, el panal se desliza para que ninguna fila quede cortada, y un aviso "▲ ▼ MÁS CANALES"
   indica que hay más. La lista "ESTADO DE ENLACE" de la derecha sigue a la app seleccionada.
 - **制御 SISTEMA.** Tus entradas HDMI, Wi-Fi y Ajustes. Si conectas una consola o un reproductor por
@@ -68,7 +69,7 @@ datos. Para controlarlo, pulsa **arriba** desde los paneles de INICIO: **OK** re
 toma el foco por sí solo. También puedes mantener OK sobre la app que suena o usar el botón de
 reproducir/pausa del control.
 
-Viene **apagado**: mantén OK sobre **AJUSTES** y elige **EN REPRODUCCIÓN: NO // ENCENDER**.
+Viene **apagado**: mantén ATRÁS y pon **EN REPRODUCCIÓN** en **SÍ**.
 
 **Qué lee:** solo lo que suena, igual que los controles multimedia del TV: la app, el título, el artista,
 si está en reproducción o en pausa y por dónde va. No guarda ni envía nada.
@@ -125,7 +126,7 @@ adb shell pm revoke dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS
 | Flechas                    | Moverse. Arriba desde la primera fila de APPS vuelve a INICIO                                 |
 | OK                         | Abrir la app o la entrada                                                                    |
 | Mantener OK sobre una app  | **MOVER**, fijar en INICIO, quitar de INICIO o ver la información de la app. En la app que suena, también reproducir o pausar |
-| Mantener OK sobre Ajustes  | Sonido, botón Input, EN REPRODUCCIÓN, logos y tema de color                                   |
+| Mantener ATRÁS, o mantener OK sobre Ajustes | Sonido, botón Input, EN REPRODUCCIÓN, logos, brillo y tema de color                                 |
 | Arriba desde INICIO        | El panel EN REPRODUCCIÓN, si suena algo (OK reproducir/pausa, izquierda/derecha pista, abajo volver) |
 | Atrás                      | Volver a los paneles principales                                                             |
 | Home                       | Volver a KIDŌ desde cualquier lugar, una vez que es tu pantalla de inicio                    |
@@ -219,6 +220,7 @@ emblemas propios para cada app está explicado en el [README en inglés](README.
   [cleanyourtv](https://github.com/Gathin23/cleanyourtv) de Gathin. Gracias.
 - Traducción al español y muchas funciones de la v0.2 por [Frankdu98](https://github.com/Frankdu98).
   Su edición en español está en [Frankdu98/kido](https://github.com/Frankdu98/kido/tree/espanol).
+- Arreglos del pie de pantalla, del brillo y del manual de Philips en la v0.3 por [phk-nord](https://github.com/phk-nord).
 - Tipografías bajo la SIL Open Font License: [Shippori Mincho B1](https://fonts.google.com/specimen/Shippori+Mincho+B1),
   [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) y
   [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono).
