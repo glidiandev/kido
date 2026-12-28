@@ -47,7 +47,7 @@
     <string name="opening_wifi">OPENING WI-FI</string>
     <string name="opening_settings">OPENING SETTINGS</string>
     <string name="switching_to">SWITCHING TO %s</string>
-    <string name="system_hint">STANDBY. SELECT A SOURCE OR SETTING.   HOLD OK ON SETTINGS FOR SOUND AND THEME.</string>
+    <string name="system_hint">STANDBY. SELECT A SOURCE OR SETTING.   HOLD BACK FOR OPTIONS.</string>
     <string name="cant_open">Can\'t open that here</string>
 
     <!-- Clock and data block -->
@@ -93,11 +93,19 @@
     <string name="menu_pin">PIN TO MAIN</string>
     <string name="menu_pin_replaces">PIN // REPLACES %s</string>
     <string name="menu_info">APP INFO</string>
-    <string name="menu_sound_on">SOUND ON // TURN OFF</string>
-    <string name="menu_sound_off">SOUND OFF // TURN ON</string>
-    <string name="menu_input_on">INPUT BUTTON: ON // TURN OFF</string>
-    <string name="menu_input_off">INPUT BUTTON: OFF // TURN ON</string>
-    <string name="menu_theme">THEME // %s</string>
+    <string name="opt_on">ON</string>
+    <string name="opt_off">OFF</string>
+    <string name="opt_sound">SOUND</string>
+    <string name="opt_input">INPUT BUTTON</string>
+    <string name="opt_logos">LOGOS</string>
+    <string name="opt_theme">THEME</string>
+    <string name="opt_tv_settings">TV SETTINGS</string>
+    <string name="about_sound">BEEPS AS YOU MOVE AROUND.</string>
+    <string name="about_input">THE REMOTE\'S INPUT BUTTON OPENS KIDŌ\'S INPUTS FROM ANY APP.</string>
+    <string name="about_np">WHAT\'S PLAYING, BESIDE THE CLOCK.</string>
+    <string name="about_logos">APP LOGOS, OR JUST THEIR NAMES.</string>
+    <string name="about_theme">THE COLORS OF THE WHOLE SCREEN.</string>
+    <string name="about_tv_settings">PICTURE, SOUND, NETWORK AND THE REST.</string>
     <string-array name="theme_names">
         <item>STANDARD</item>
         <item>ALERT</item>
@@ -137,7 +145,6 @@
     <string name="build_credit">BUILD // GLIDIAN.DEV</string>
 
     <!-- The footer log -->
-    <string name="log_focus">FOCUS %s</string>
     <string name="log_sector">SECTOR %1$02d %2$s</string>
     <string name="log_launch">LAUNCH CH.%1$s %2$s</string>
     <string name="log_options">OPTIONS CH.%1$s %2$s</string>
@@ -162,8 +169,6 @@
     <!-- NOW PLAYING (opt-in): what a media app is playing, beside the clock -->
     <string name="np_service_name">KIDŌ Now playing</string>
     <string name="now_playing">NOW PLAYING</string>
-    <string name="menu_np_on">NOW PLAYING: ON // TURN OFF</string>
-    <string name="menu_np_off">NOW PLAYING: OFF // TURN ON</string>
     <string name="np_hint">OK PLAY/PAUSE // ◀ ▶ TRACK</string>
     <string name="menu_play">PLAY</string>
     <string name="menu_pause">PAUSE</string>
@@ -172,8 +177,6 @@
     <string name="np_off_toast">OFF. TO REVOKE: adb shell cmd notification disallow_listener %s</string>
     <string name="log_np_on">NOW PLAYING ON</string>
     <string name="log_np_off">NOW PLAYING OFF</string>
-    <string name="menu_logos_on">LOGOS: ON // TURN OFF</string>
-    <string name="menu_logos_off">LOGOS: OFF // TURN ON</string>
     <string name="log_logos_on">LOGOS ON</string>
     <string name="log_logos_off">LOGOS OFF</string>
     <string name="log_playing">PLAYING %s</string>

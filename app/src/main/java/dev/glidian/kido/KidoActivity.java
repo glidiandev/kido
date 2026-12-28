@@ -59,6 +59,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
 /**
  * KIDŌ home screen. The screen is a big board with three sections (main panels, a honeycomb of the
@@ -96,6 +98,7 @@ public class KidoActivity extends Activity {
     private final GradientDrawable[] tabBg = new GradientDrawable[3];
     private TextView dateText;
     private View menuOrigin;
+    private TextView menuNote;
     private boolean appsChanged;
     private boolean holding;
     private long lastMoveAt, landedAt;
@@ -236,6 +239,7 @@ public class KidoActivity extends Activity {
         inputStatus.clear();
         zone = 0;
         menu = null;
+        menuNote = null;
 
         board = new FrameLayout(this);
         board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
@@ -617,7 +621,7 @@ public class KidoActivity extends Activity {
                 inputStatus.put(inputId, status);
             }
             if (i == n - 1) box.setOnLongClickListener(v -> {
-                settingsMenu(v);
+                settingsMenu(v, 0, true);
                 return true;
             });
             box.setTag(new Item(2, null, -1, status));
@@ -1346,6 +1350,7 @@ public class KidoActivity extends Activity {
 
     private void flashToast(String kanji, String message) {
         toast.setText(kanji + "   " + message);
+        if (menuNote != null) menuNote.setText(message);
     }
 
     private void open(Intent i) {
@@ -1366,6 +1371,19 @@ public class KidoActivity extends Activity {
         log(str(R.string.standby_detail));
     };
 
+    private static final long HOLD_BACK_MS = 480;
+    private boolean backDown, backHeld;
+
+    private final Runnable holdBack = this::openByHold;
+
+    private void openByHold() {
+        backDown = false;
+        if (!resumed || boot != null || menu != null || moving != null
+                || alert.getVisibility() == View.VISIBLE || launch.getVisibility() == View.VISIBLE) return;
+        backHeld = true;
+        settingsMenu(getCurrentFocus(), 0, true);
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         handler.removeCallbacks(goIdle);
@@ -1376,7 +1394,15 @@ public class KidoActivity extends Activity {
             if (up) endBoot();
             return true;
         }
-        if (menu != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+        boolean back = event.getKeyCode() == KeyEvent.KEYCODE_BACK;
+        if (back && up) {
+            handler.removeCallbacks(holdBack);
+            if (backHeld) {         // letting go of the press that opened the options panel must not close it
+                backHeld = false;
+                return true;
+            }
+        }
+        if (menu != null && back) {
             if (up) closeMenu();
             return true;
         }
@@ -1414,6 +1440,18 @@ public class KidoActivity extends Activity {
         }
         if (launch.getVisibility() == View.VISIBLE) return true;    // ignore keys during the launch sequence
         View cur = getCurrentFocus();
+        // A short Back acts when it's let go; held, it opens the options panel from anywhere.
+        if (back) {
+            if (down && event.getRepeatCount() == 0) {
+                backDown = true;
+                handler.postDelayed(holdBack, HOLD_BACK_MS);
+            } else if (up && backDown) {
+                backDown = false;
+                if (cur == npPanel) leaveNowPlaying();
+                else onBackPressed();
+            }
+            return true;
+        }
         if (cur == npPanel && npKey(event)) return true;
         // Up from the main panels reaches the NOW PLAYING panel when it shows; otherwise Up there does nothing.
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && npPanel.getVisibility() == View.VISIBLE
@@ -1498,6 +1536,8 @@ public class KidoActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        backDown = backHeld = false;
+        handler.removeCallbacks(holdBack);
         handler.removeCallbacks(goIdle);
         handler.removeCallbacks(dataTick);
         handler.removeCallbacks(meterTick);
@@ -1574,57 +1614,144 @@ public class KidoActivity extends Activity {
         log(str(R.string.log_options, app.ch, app.look.name.toUpperCase(Locale.ROOT)));
     }
 
-    /** Hold OK on Settings: sound on or off, and the color theme. */
-    private void settingsMenu(View origin) {
-        List<String[]> rows = new ArrayList<>();
-        rows.add(new String[]{"音響", str(beeps.isOn() ? R.string.menu_sound_on : R.string.menu_sound_off), "sound"});
-        rows.add(new String[]{"入力", str(inputKeyOn() ? R.string.menu_input_on : R.string.menu_input_off), "inputkey"});
-        rows.add(new String[]{"音楽", str(prefs.getBoolean("nowplaying", false) ? R.string.menu_np_on : R.string.menu_np_off), "nowplaying"});
-        rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
-        String[] themes = getResources().getStringArray(R.array.theme_names);
-        for (int i = 0; i < Kido.THEME_KANJI.length; i++) {
-            rows.add(new String[]{Kido.THEME_KANJI[i], str(R.string.menu_theme, themes[i]) + (i == Kido.theme ? "  ◀" : ""), "theme" + i});
+    /** One row of the options panel: every choice is on screen, and the one in use is lit. */
+    private static final class Setting {
+        final String kanji, name, about;
+        final String[] choices;
+        final IntSupplier at;       // read again after every change, because a change can be refused
+        final IntConsumer set;
+
+        Setting(String kanji, String name, String about, String[] choices, IntSupplier at, IntConsumer set) {
+            this.kanji = kanji;
+            this.name = name;
+            this.about = about;
+            this.choices = choices;
+            this.at = at;
+            this.set = set;
         }
-        showMenu(origin, "KIDŌ v" + versionName() + " // GLIDIAN.DEV", rows, action -> {
-            if (action.equals("sound")) {
-                closeMenu();
-                toggleSound();
-                return;
+    }
+
+    /**
+     * The options panel: hold Back anywhere, or hold OK on Settings. Left and Right pick a choice, OK steps to the
+     * next one, and the panel stays open until Back.
+     */
+    private void settingsMenu(View origin, int focusRow, boolean fade) {
+        String[] onOff = {str(R.string.opt_on), str(R.string.opt_off)};
+        List<Setting> settings = new ArrayList<>();
+        settings.add(new Setting("音響", str(R.string.opt_sound), str(R.string.about_sound), onOff, () -> beeps.isOn() ? 0 : 1, i -> toggleSound()));
+        settings.add(new Setting("入力", str(R.string.opt_input), str(R.string.about_input), onOff, () -> inputKeyOn() ? 0 : 1, i -> toggleInputKey()));
+        settings.add(new Setting("音楽", str(R.string.now_playing), str(R.string.about_np), onOff,
+                () -> prefs.getBoolean("nowplaying", false) ? 0 : 1, i -> toggleNowPlaying()));
+        settings.add(new Setting("標章", str(R.string.opt_logos), str(R.string.about_logos), onOff,
+                () -> prefs.getBoolean("logos", true) ? 0 : 1, i -> {
+            // Logos on the main panels and the honeycomb, or the original names.
+            prefs.edit().putBoolean("logos", i == 0).apply();
+            log(str(i == 0 ? R.string.log_logos_on : R.string.log_logos_off));
+            rebuildUnderMenu(3);
+        }));
+        String[] themes = getResources().getStringArray(R.array.theme_names);
+        settings.add(new Setting(Kido.THEME_KANJI[Kido.theme], str(R.string.opt_theme), str(R.string.about_theme), themes,
+                () -> Kido.theme, i -> {
+            prefs.edit().putInt("theme", i).apply();
+            Kido.applyTheme(i);
+            log(str(R.string.log_theme, themes[i]));
+            rebuildUnderMenu(4);
+        }));
+
+        LinearLayout panel = menuPanel(origin, "KIDŌ v" + versionName() + " // GLIDIAN.DEV");
+        List<View> options = new ArrayList<>();
+        for (Setting s : settings) options.add(settingRow(panel, s));
+        options.add(actionRow(panel, "設定", str(R.string.opt_tv_settings), str(R.string.about_tv_settings), () -> {
+            closeMenu();
+            openSystem(Settings.ACTION_SETTINGS, "設定", str(R.string.opening_settings));
+        }));
+        // What the row is for, then what a change did or still needs (a permission, an adb command).
+        menuNote = text("", Kido.mono, 20, Kido.INK, 0.04f);
+        menuNote.setPadding(0, Kido.px(18), 0, 0);
+        menuNote.setMinLines(2);
+        panel.addView(menuNote);
+        showPanel(panel, 960, options, focusRow, fade);
+    }
+
+    private View settingRow(LinearLayout panel, Setting s) {
+        LinearLayout o = row();
+        GradientDrawable bg = menuRow(o);
+        TextView k = text(s.kanji, Kido.mincho, 32, Kido.AMBER, 0);
+        TextView name = text(s.name, Kido.condBold, 30, Kido.CREAM, 0.12f);
+        o.addView(k);
+        o.addView(gap(18));
+        o.addView(name);
+        o.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        TextView[] picks = new TextView[s.choices.length];
+        for (int i = 0; i < picks.length; i++) {
+            picks[i] = text(s.choices[i], Kido.condBold, 24, Kido.DIM, 0.1f);
+            picks[i].setGravity(Gravity.CENTER);
+            picks[i].setMinWidth(Kido.px(88));
+            picks[i].setPadding(Kido.px(16), Kido.px(8), Kido.px(16), Kido.px(8));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.leftMargin = Kido.px(8);
+            o.addView(picks[i], lp);
+        }
+        Runnable paint = () -> {
+            boolean f = o.isFocused();
+            int at = s.at.getAsInt();
+            bg.setColor(f ? Kido.ORANGE : Kido.PANEL);
+            bg.setStroke(Kido.px(2), f ? Kido.FOCUS_RIM : Kido.LINE);
+            k.setTextColor(f ? Kido.DARK_TEXT : Kido.AMBER);
+            name.setTextColor(f ? Kido.DARK_TEXT : Kido.CREAM);
+            for (int i = 0; i < picks.length; i++) {
+                boolean on = i == at;
+                picks[i].setBackground(on ? box(f ? Kido.DARK_TEXT : Kido.AMBER, 0, 0) : null);
+                picks[i].setTextColor(on ? (f ? Kido.INK : Kido.DARK_TEXT) : f ? Kido.withAlpha(Kido.DARK_TEXT, 0.6f) : Kido.DIM);
             }
-            if (action.equals("inputkey")) {
-                closeMenu();
-                toggleInputKey();
-                return;
-            }
-            if (action.equals("nowplaying")) {
-                closeMenu();
-                toggleNowPlaying();
-                return;
-            }
-            if (action.equals("logos")) {
-                // Logos on the main panels and the honeycomb, or the original names. Everything rebuilds either way.
-                boolean on = !prefs.getBoolean("logos", true);
-                prefs.edit().putBoolean("logos", on).apply();
-                log(str(on ? R.string.log_logos_on : R.string.log_logos_off));
-                closeMenu();
-                build();
-                if (!sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
-                return;
-            }
-            int t = Integer.parseInt(action.substring(5));
-            prefs.edit().putInt("theme", t).apply();
-            Kido.applyTheme(t);
-            log(str(R.string.log_theme, themes[t]));
-            build();
-            if (!sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
+            o.setContentDescription(s.name + ": " + s.choices[at]);
+        };
+        IntConsumer pick = i -> {
+            if (i < 0 || i >= picks.length || i == s.at.getAsInt()) return;
+            s.set.accept(i);
+            beeps.tick();
+            if (o.isAttachedToWindow()) paint.run();
+        };
+        o.setOnFocusChangeListener((v, has) -> {
+            paint.run();
+            if (has && menuNote != null) menuNote.setText(s.about);
+            if (has && SystemClock.uptimeMillis() - lastKeyAt < 400) beeps.tick();
         });
+        o.setOnClickListener(v -> pick.accept((s.at.getAsInt() + 1) % picks.length));
+        o.setOnKeyListener((v, key, e) -> {
+            if (key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                pick.accept(s.at.getAsInt() + (key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1));
+            }
+            return true;
+        });
+        paint.run();
+        return addMenuRow(panel, o);
+    }
+
+    /** Logos and themes redraw the whole screen: do that behind the panel, and stay on the same tile and row. */
+    private void rebuildUnderMenu(int row) {
+        View was = menuOrigin;
+        Item it = was != null && was.getTag() instanceof Item ? (Item) was.getTag() : null;
+        int sys = sysViews.indexOf(was);
+        build();
+        View target = it != null && it.app != null ? appView(it.app.pkg)
+                : sys >= 0 && sys < sysViews.size() ? sysViews.get(sys) : null;
+        if (target == null && !favViews.isEmpty()) target = favViews.get(0);
+        if (target != null) landOn(target);
+        settingsMenu(target, row, false);
     }
 
     /** A small menu over the screen. Each row is {kanji, label, action}; focus stays inside until Back. */
     private void showMenu(View origin, String subtitle, List<String[]> rows, Consumer<String> pick) {
+        LinearLayout panel = menuPanel(origin, subtitle);
+        List<View> options = new ArrayList<>();
+        for (String[] r : rows) options.add(actionRow(panel, r[0], r[1], null, () -> pick.accept(r[2])));
+        showPanel(panel, 720, options, 0, true);
+    }
+
+    private LinearLayout menuPanel(View origin, String subtitle) {
         menuOrigin = origin;
-        menu = new FrameLayout(this);
-        menu.setBackgroundColor(0xD9000000);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setBackground(box(0xFF050403, Kido.AMBER, 2));
@@ -1638,35 +1765,50 @@ public class KidoActivity extends Activity {
         TextView sub = text(subtitle, Kido.mono, 24, Kido.DIM, 0.06f);
         sub.setPadding(0, Kido.px(6), 0, Kido.px(18));
         panel.addView(sub);
-        List<View> options = new ArrayList<>();
-        for (String[] r : rows) {
-            LinearLayout o = row();
-            o.setGravity(Gravity.CENTER_VERTICAL);
-            o.setFocusable(true);
-            o.setClickable(true);
-            o.setPadding(Kido.px(20), 0, Kido.px(20), 0);
-            GradientDrawable bg = box(Kido.PANEL, Kido.LINE, 2);
-            o.setBackground(bg);
-            TextView k = text(r[0], Kido.mincho, 32, Kido.AMBER, 0);
-            TextView en = text(r[1], Kido.condBold, 30, Kido.CREAM, 0.12f);
-            o.addView(k);
-            o.addView(gap(18));
-            o.addView(en);
-            o.setOnFocusChangeListener((v, has) -> {
-                bg.setColor(has ? Kido.ORANGE : Kido.PANEL);
-                bg.setStroke(Kido.px(2), has ? Kido.FOCUS_RIM : Kido.LINE);
-                k.setTextColor(has ? Kido.DARK_TEXT : Kido.AMBER);
-                en.setTextColor(has ? Kido.DARK_TEXT : Kido.CREAM);
-                if (has && SystemClock.uptimeMillis() - lastKeyAt < 400) beeps.tick();
-            });
-            o.setOnClickListener(v -> pick.accept(r[2]));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(70));
-            lp.topMargin = Kido.px(12);
-            panel.addView(o, lp);
-            o.setId(View.generateViewId());
-            options.add(o);
-        }
-        // Keep focus inside the menu.
+        return panel;
+    }
+
+    /** The look every menu row shares; returns its background, which turns orange with focus. */
+    private GradientDrawable menuRow(LinearLayout o) {
+        o.setGravity(Gravity.CENTER_VERTICAL);
+        o.setFocusable(true);
+        o.setClickable(true);
+        o.setPadding(Kido.px(20), 0, Kido.px(20), 0);
+        GradientDrawable bg = box(Kido.PANEL, Kido.LINE, 2);
+        o.setBackground(bg);
+        return bg;
+    }
+
+    private View addMenuRow(LinearLayout panel, View o) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(70));
+        lp.topMargin = Kido.px(12);
+        panel.addView(o, lp);
+        o.setId(View.generateViewId());
+        return o;
+    }
+
+    private View actionRow(LinearLayout panel, String kanji, String label, String about, Runnable action) {
+        LinearLayout o = row();
+        GradientDrawable bg = menuRow(o);
+        TextView k = text(kanji, Kido.mincho, 32, Kido.AMBER, 0);
+        TextView en = text(label, Kido.condBold, 30, Kido.CREAM, 0.12f);
+        o.addView(k);
+        o.addView(gap(18));
+        o.addView(en);
+        o.setOnFocusChangeListener((v, has) -> {
+            bg.setColor(has ? Kido.ORANGE : Kido.PANEL);
+            bg.setStroke(Kido.px(2), has ? Kido.FOCUS_RIM : Kido.LINE);
+            k.setTextColor(has ? Kido.DARK_TEXT : Kido.AMBER);
+            en.setTextColor(has ? Kido.DARK_TEXT : Kido.CREAM);
+            if (has && about != null) menuNote.setText(about);
+            if (has && SystemClock.uptimeMillis() - lastKeyAt < 400) beeps.tick();
+        });
+        o.setOnClickListener(v -> action.run());
+        return addMenuRow(panel, o);
+    }
+
+    /** Puts a finished panel over the screen. Focus moves up and down its rows and can't leave them. */
+    private void showPanel(LinearLayout panel, int width, List<View> options, int focusRow, boolean fade) {
         for (int i = 0; i < options.size(); i++) {
             View o = options.get(i);
             o.setNextFocusLeftId(o.getId());
@@ -1674,17 +1816,22 @@ public class KidoActivity extends Activity {
             o.setNextFocusUpId(options.get(Math.max(0, i - 1)).getId());
             o.setNextFocusDownId(options.get(Math.min(options.size() - 1, i + 1)).getId());
         }
-        menu.addView(panel, new FrameLayout.LayoutParams(Kido.px(720), -2, Gravity.CENTER));
+        menu = new FrameLayout(this);
+        menu.setBackgroundColor(0xD9000000);
+        menu.addView(panel, new FrameLayout.LayoutParams(Kido.px(width), -2, Gravity.CENTER));
         root.addView(menu, root.indexOfChild(scan), match());
-        menu.setAlpha(0f);
-        menu.animate().alpha(1f).setDuration(150).start();
-        options.get(0).requestFocus();
+        if (fade) {
+            menu.setAlpha(0f);
+            menu.animate().alpha(1f).setDuration(150).start();
+        }
+        options.get(focusRow).requestFocus();
     }
 
     private void closeMenu() {
         if (menu == null) return;
         root.removeView(menu);
         menu = null;
+        menuNote = null;
         if (menuOrigin != null) menuOrigin.requestFocus();
     }
 
@@ -1727,10 +1874,18 @@ public class KidoActivity extends Activity {
     private void rebuild(String focusPkg) {
         build();
         if (focusPkg == null) return;
-        View target = null;
-        for (View v : favViews) if (((Item) v.getTag()).app.pkg.equals(focusPkg)) target = v;
-        for (HexView h : hexViews) if (((Item) h.getTag()).app.pkg.equals(focusPkg)) target = h;
-        if (target == null) return;
+        View target = appView(focusPkg);
+        if (target != null) landOn(target);
+    }
+
+    private View appView(String pkg) {
+        for (HexView h : hexViews) if (((Item) h.getTag()).app.pkg.equals(pkg)) return h;
+        for (View v : favViews) if (((Item) v.getTag()).app.pkg.equals(pkg)) return v;
+        return null;
+    }
+
+    /** Focuses a tile right after a rebuild, with the screen already on its section. */
+    private void landOn(View target) {
         Item it = (Item) target.getTag();
         if (it.zone != zone) {
             // Stay on the section the app is in, without panning over from the main panels.

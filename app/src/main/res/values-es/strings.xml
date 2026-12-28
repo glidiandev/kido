@@ -41,7 +41,7 @@
     <string name="opening_wifi">ABRIENDO WI-FI</string>
     <string name="opening_settings">ABRIENDO AJUSTES</string>
     <string name="switching_to">CAMBIANDO A %s</string>
-    <string name="system_hint">EN ESPERA. ELIGE UNA FUENTE O UN AJUSTE.   MANTÉN OK EN AJUSTES PARA SONIDO Y TEMA.</string>
+    <string name="system_hint">EN ESPERA. ELIGE UNA FUENTE O UN AJUSTE.   MANTÉN ATRÁS PARA OPCIONES.</string>
     <string name="cant_open">No se puede abrir aquí</string>
 
     <string name="local_time">HORA LOCAL:</string>
@@ -82,11 +82,19 @@
     <string name="menu_pin">FIJAR EN INICIO</string>
     <string name="menu_pin_replaces">FIJAR // REEMPLAZA A %s</string>
     <string name="menu_info">INFORMACIÓN DE LA APP</string>
-    <string name="menu_sound_on">SONIDO ACTIVADO // DESACTIVAR</string>
-    <string name="menu_sound_off">SONIDO DESACTIVADO // ACTIVAR</string>
-    <string name="menu_input_on">BOTÓN INPUT: SÍ // APAGAR</string>
-    <string name="menu_input_off">BOTÓN INPUT: NO // ENCENDER</string>
-    <string name="menu_theme">TEMA // %s</string>
+    <string name="opt_on">SÍ</string>
+    <string name="opt_off">NO</string>
+    <string name="opt_sound">SONIDO</string>
+    <string name="opt_input">BOTÓN INPUT</string>
+    <string name="opt_logos">LOGOS</string>
+    <string name="opt_theme">TEMA</string>
+    <string name="opt_tv_settings">AJUSTES DEL TV</string>
+    <string name="about_sound">PITIDOS AL MOVERTE.</string>
+    <string name="about_input">EL BOTÓN INPUT DEL CONTROL ABRE LAS ENTRADAS DESDE CUALQUIER APP.</string>
+    <string name="about_np">LO QUE SUENA, JUNTO AL RELOJ.</string>
+    <string name="about_logos">LOGOS DE LAS APPS, O SOLO SUS NOMBRES.</string>
+    <string name="about_theme">LOS COLORES DE TODA LA PANTALLA.</string>
+    <string name="about_tv_settings">IMAGEN, SONIDO, RED Y LO DEMÁS.</string>
     <string-array name="theme_names">
         <item>ESTÁNDAR</item>
         <item>ALERTA</item>
@@ -121,7 +129,6 @@
     <string name="all_nominal">TODOS LOS SISTEMAS NORMALES</string>
     <string name="build_credit">VERSIÓN // GLIDIAN.DEV</string>
 
-    <string name="log_focus">FOCO %s</string>
     <string name="log_sector">SECTOR %1$02d %2$s</string>
     <string name="log_launch">ABRIR CH.%1$s %2$s</string>
     <string name="log_options">OPCIONES CH.%1$s %2$s</string>
@@ -144,8 +151,6 @@
 
     <string name="np_service_name">KIDŌ En reproducción</string>
     <string name="now_playing">EN REPRODUCCIÓN</string>
-    <string name="menu_np_on">EN REPRODUCCIÓN: SÍ // APAGAR</string>
-    <string name="menu_np_off">EN REPRODUCCIÓN: NO // ENCENDER</string>
     <string name="np_hint">OK PAUSA/SEGUIR // ◀ ▶ PISTA</string>
     <string name="menu_play">REPRODUCIR</string>
     <string name="menu_pause">PAUSA</string>
@@ -154,8 +159,6 @@
     <string name="np_off_toast">APAGADO. REVOCAR: adb shell cmd notification disallow_listener %s</string>
     <string name="log_np_on">EN REPRODUCCIÓN SÍ</string>
     <string name="log_np_off">EN REPRODUCCIÓN NO</string>
-    <string name="menu_logos_on">LOGOS: SÍ // APAGAR</string>
-    <string name="menu_logos_off">LOGOS: NO // ENCENDER</string>
     <string name="log_logos_on">LOGOS SÍ</string>
     <string name="log_logos_off">LOGOS NO</string>
     <string name="log_playing">SUENA %s</string>
