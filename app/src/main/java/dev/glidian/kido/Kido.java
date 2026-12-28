@@ -195,6 +195,8 @@ final class Kido {
         look("com.teamsmart.videomanager.tv", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
         look("com.liskovsoft.smarttubetv.beta", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
         look("com.stremio.one", "Stremio", "stremio", Cat.PLAYER, 0xFF7B5BF5);
+        look("com.mixplorer", "MiXplorer", "mixplorer", Cat.TOOLS, 0xFF1E88E5);
+        look("com.mixplorer.silver", "MiXplorer", "mixplorer", Cat.TOOLS, 0xFF1E88E5);
     }
 
     /** The main panels on first run, in order. After that, what's pinned is saved and changed from the remote. */
