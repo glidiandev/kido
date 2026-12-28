@@ -188,6 +188,12 @@ final class Kido {
         look("com.espn.score_center", "ESPN", "espn", Cat.SPORTS, 0xFFD00000);
         look("org.jellyfin.androidtv", "Jellyfin", "jellyfin", Cat.PLAYER, 0xFFAA5CC3);
         look("org.videolan.vlc", "VLC", "vlc", Cat.PLAYER, 0xFFFF8800);
+        // SmartTube's current builds, then its older package names.
+        look("org.smarttube.stable", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
+        look("org.smarttube.beta", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
+        look("app.smarttube.fdroid", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
+        look("com.teamsmart.videomanager.tv", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
+        look("com.liskovsoft.smarttubetv.beta", "SmartTube", "smarttube", Cat.VIDEO, 0xFF0097A7);
     }
 
     /** The main panels on first run, in order. After that, what's pinned is saved and changed from the remote. */
