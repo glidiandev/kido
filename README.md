@@ -4,7 +4,7 @@ A command-center home screen for Android TV. A seven-segment clock, big Mincho k
 channels, live readouts and a status block that lights up in the color of whatever you're on. No ads,
 no rows of recommendations, no internet access at all.
 
-![KIDŌ: the boot check, the main panels with their logos, NOW PLAYING, then the honeycomb and the inputs](docs/kido-preview.gif)
+![KIDŌ: the boot check, the main panels with their logos, NOW PLAYING, the honeycomb, the inputs, then switching themes in the options](docs/kido-preview.gif)
 
 *KIDŌ (起動) means "start up".*
 
@@ -63,7 +63,7 @@ Three color themes. Hold Back and pick one under **THEME** (the beeps are in the
 
 ![The same screen in the Standard, Alert and Violet themes](docs/kido-themes.png)
 
-![Switching themes from the settings menu](docs/kido-theme-switch.gif)
+![Switching themes in the options menu](docs/kido-theme-switch.gif)
 
 ## Screensaver
 
