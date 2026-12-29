@@ -8,7 +8,7 @@ no rows of recommendations, no internet access at all.
 
 *KIDŌ (起動) means "start up".*
 
-**Android TV 8.0+ · 420 KB · no internet permission · English and [Spanish (Leer en español)](README.es.md) · free and open source (MIT)**
+**Android TV 8.0+ · 421 KB · no internet permission · English and [Spanish (Leer en español)](README.es.md) · free and open source (MIT)**
 
 **Try it in your browser:** [glidian.dev/kido/demo](https://glidian.dev/kido/demo/) (arrow keys and Enter are the remote)
 
@@ -38,6 +38,8 @@ no rows of recommendations, no internet access at all.
 - **Easy on the eyes.** Nothing flashes quickly: the input alert pulses slowly, and holding an arrow
   moves at a steady pace instead of strobing colors across the screen.
 - **KIDŌ Standby.** A screensaver that protects your screen from burn-in (see [below](#screensaver)).
+
+![The honeycomb: each app's logo in the theme's color, with the name on the selected hex](docs/kido-honeycomb.jpg)
 
 ## Your apps, sorted and colored
 
@@ -107,6 +109,8 @@ Thanks to [oricerro](https://github.com/oricerro) for testing these on a TCL TV 
 | Back | Return to the main panels |
 | Home | Back to KIDŌ from anywhere, once it's your Home screen |
 | Input | The inputs panel, if you've turned on the [Input button helper](#the-input-button-optional) |
+
+![The options menu: each row shows its choices with the current one lit](docs/kido-options.jpg)
 
 ### Moving apps
 

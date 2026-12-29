@@ -14,7 +14,7 @@ cada app.
 
 ![Pantalla principal en español](docs/es-inicio.jpg)
 
-**Android TV 8.0+ · 420 KB · sin permiso de internet · español e inglés · libre y de código abierto (MIT)**
+**Android TV 8.0+ · 421 KB · sin permiso de internet · español e inglés · libre y de código abierto (MIT)**
 
 ## Qué hay en pantalla
 
