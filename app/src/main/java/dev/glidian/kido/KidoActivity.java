@@ -673,8 +673,13 @@ public class KidoActivity extends Activity {
             first.setNextFocusLeftId(first.getId());
             last.setNextFocusRightId(hexViews.isEmpty() ? last.getId() : hexViews.get(0).getId());
         }
+        // A long honeycomb runs down beside the inputs and settings, so every move inside a section is linked too.
+        // Left to itself, Android picks the nearest view on the board, whichever section it is in.
         for (HexView h : hexViews) {
             int row = ((Item) h.getTag()).row;
+            View above = nearestHex(h, row - 1), below = nearestHex(h, row + 1);
+            if (above != null) h.setNextFocusUpId(above.getId());
+            if (below != null) h.setNextFocusDownId(below.getId());
             // Up from the first row goes back to the main panels.
             if (row == 0) h.setNextFocusUpId(favViews.isEmpty() ? h.getId() : favViews.get(favViews.size() - 1).getId());
             boolean lastRow = hexViews.get(hexViews.size() - 1).getTag() == h.getTag()
@@ -702,6 +707,8 @@ public class KidoActivity extends Activity {
             View s = sysViews.get(i);
             if (!favViews.isEmpty()) s.setNextFocusUpId(favViews.get(Math.min(i, favViews.size() - 1)).getId());
             s.setNextFocusDownId(s.getId());
+            if (i > 0) s.setNextFocusLeftId(sysViews.get(i - 1).getId());
+            if (i < sysViews.size() - 1) s.setNextFocusRightId(sysViews.get(i + 1).getId());
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
@@ -709,6 +716,22 @@ public class KidoActivity extends Activity {
             View last = sysViews.get(sysViews.size() - 1);
             last.setNextFocusRightId(last.getId());
         }
+    }
+
+    /** The hex closest to this one, left to right, in the given row (the left one of two equally close), or null. */
+    private View nearestHex(HexView from, int row) {
+        int x = ((FrameLayout.LayoutParams) from.getLayoutParams()).leftMargin;
+        View best = null;
+        int bestGap = Integer.MAX_VALUE;
+        for (HexView h : hexViews) {
+            if (((Item) h.getTag()).row != row) continue;
+            int gap = Math.abs(((FrameLayout.LayoutParams) h.getLayoutParams()).leftMargin - x);
+            if (gap < bestGap) {
+                best = h;
+                bestGap = gap;
+            }
+        }
+        return best;
     }
 
     private void buildHud() {
